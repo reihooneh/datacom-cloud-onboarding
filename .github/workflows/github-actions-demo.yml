@@ -1,0 +1,53 @@
+name: GitHub Actions Demo
+run-name: ${{ github.actor }} is testing GitHub Actions
+
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      contractor_name:
+        description: Who is the virtual machine for?
+        required: true
+        default: Test Contractor
+
+permissions:
+  contents: read
+
+# Workflow scope: every job can read this
+env:
+  CLIENT: WCD Bank
+
+jobs:
+  explore-github-actions:
+    runs-on: ubuntu-latest
+
+    # Job scope: only this job can read this
+    env:
+      TARGET_ENVIRONMENT: sandbox
+
+    steps:
+      - name: Show how the run started
+        run: |
+          echo "Event: $GITHUB_EVENT_NAME"
+          echo "Branch: $GITHUB_REF_NAME"
+          echo "Runner: $RUNNER_OS"
+
+      - name: Check out the repository
+        uses: actions/checkout@v6
+
+      - name: List the files in the repository
+        run: ls -la "$GITHUB_WORKSPACE"
+
+      - name: Simulate the big red button
+        # Step scope: only this step can read this
+        env:
+          CONTRACTOR: ${{ inputs.contractor_name || 'Test Contractor' }}
+        run: |
+          echo "Client: $CLIENT"
+          echo "Environment: $TARGET_ENVIRONMENT"
+          echo "Contractor: $CONTRACTOR"
+          echo "Practice run only. No virtual machine was created."
+
+      - name: Show the job status
+        if: always()
+        run: echo "Job status is ${{ job.status }}"
